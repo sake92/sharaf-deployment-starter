@@ -1,6 +1,16 @@
 *.class
 *.tasty
 *.log
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+.env
+.scala-build/
+.bsp/
+.basamake/
+
+
+
+
+data/
+config/
+caddy-local-root.crt
+caddy/identities/google.caddy

@@ -1,0 +1,60 @@
+{
+	admin off
+	persist_config off
+	skip_install_trust
+	auto_https disable_redirects
+	security {
+		state {
+			directory /data/authcrunch/runtime
+		}
+		import identities/*.caddy
+		authentication portal myportal {
+			# Auto-select the local store and any enabled Google provider.
+			crypto default token lifetime 3600
+			crypto key sign-verify {env.AUTH_SIGNING_KEY}
+			cookie path /
+			cookie same site lax
+			cookie insecure disabled
+			trust login redirect uri domain exact localhost:9443 path prefix /
+			transform user {
+				match realm local
+				action add role authp/user
+			}
+			transform user {
+				match realm google
+				action add role authp/user
+				action add role app/user
+			}
+			ui {
+				links {
+					"Application" / icon "las la-home"
+					"My identity" /me icon "las la-user"
+				}
+			}
+		}
+		authorization policy app {
+			crypto key verify {env.AUTH_SIGNING_KEY}
+			set token sources cookie
+			set auth url https://localhost:9443/auth/
+			allow roles app/user
+			inject headers with claims
+			enable strip token
+		}
+	}
+}
+
+https://localhost:9443 {
+	tls internal
+	route {
+		@portal path /auth /auth/*
+		handle @portal {
+			authenticate with myportal
+		}
+		handle {
+			authorize with app
+			reverse_proxy app:8080 {
+				header_up -Authorization
+			}
+		}
+	}
+}

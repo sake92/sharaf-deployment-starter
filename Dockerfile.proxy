@@ -1,0 +1,19 @@
+FROM debian:bookworm-slim AS download
+ARG TARGETARCH
+ARG SECURITY_VERSION=1.6.2
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /download
+RUN curl -fsSL "https://github.com/greenpau/caddy-security/releases/download/v${SECURITY_VERSION}/authcrunch_${SECURITY_VERSION}_linux_${TARGETARCH}.tar.gz" -o archive.tar.gz \
+    && curl -fsSL "https://github.com/greenpau/caddy-security/releases/download/v${SECURITY_VERSION}/authcrunch_${SECURITY_VERSION}_SHA256SUMS" -o checksums \
+    && mv archive.tar.gz "authcrunch_${SECURITY_VERSION}_linux_${TARGETARCH}.tar.gz" \
+    && sha256sum --check --ignore-missing checksums \
+    && tar -xzf "authcrunch_${SECURITY_VERSION}_linux_${TARGETARCH}.tar.gz"
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+ENV XDG_DATA_HOME=/data XDG_CONFIG_HOME=/config
+COPY --from=download /download/bin/authcrunch /usr/bin/caddy
+ENTRYPOINT ["caddy"]
+CMD ["run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

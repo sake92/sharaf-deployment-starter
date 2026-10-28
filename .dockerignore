@@ -1,0 +1,7 @@
+.git
+.env
+.scala-build
+.bsp
+data
+config
+caddy-local-root.crt

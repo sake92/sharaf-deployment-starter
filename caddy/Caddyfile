@@ -8,7 +8,21 @@
 			directory /data/authcrunch/runtime
 		}
 		import identities/*.caddy
+		messaging email provider localmail {
+			address mailpit:1025
+			protocol smtp
+			passwordless
+			sender noreply@example.test "Sharaf starter"
+		}
+		user registration localregistration {
+			title "Create an account"
+			dropbox /data/authcrunch/registrations.json
+			email provider localmail
+			admin email admin@example.test
+			identity store localdb local
+		}
 		authentication portal myportal {
+			enable user registration localregistration
 			# Auto-select the local store and any enabled Google provider.
 			crypto default token lifetime 3600
 			crypto key sign-verify {env.AUTH_SIGNING_KEY}
@@ -49,6 +63,13 @@ https://localhost:9443 {
 		@portal path /auth /auth/*
 		handle @portal {
 			authenticate with myportal
+		}
+		@public path / /assets/*
+		handle @public {
+			reverse_proxy app:8080 {
+				header_up -Authorization
+				header_up -X-Token-*
+			}
 		}
 		handle {
 			authorize with app

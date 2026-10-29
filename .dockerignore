@@ -2,6 +2,8 @@
 .env
 .scala-build
 .bsp
+.deder
+app/test
 data
 config
 caddy-local-root.crt

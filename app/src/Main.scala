@@ -1,8 +1,3 @@
-//> using scala 3.9.0
-//> using nativeVersion 0.5.12
-//> using dep ba.sake::sharaf-http4s::0.20.0
-//> using dep org.http4s::http4s-ember-server::1.0.0-M48
-
 import cats.effect.*
 import com.comcast.ip4s.*
 import org.http4s.ember.server.*
@@ -19,20 +14,11 @@ object Main extends IOApp.Simple:
 
   private val routes = Routes {
     case GET -> Path() =>
-      Response.withBody("""<!doctype html>
-        |<html lang="en"><head><meta charset="utf-8">
-        |<meta name="viewport" content="width=device-width,initial-scale=1">
-        |<title>Sharaf authentication demo</title>
-        |<style>body{font:18px system-ui;max-width:640px;margin:80px auto;padding:24px;
-        |background:#f5f6fa;color:#172033}a{color:#224bc5}li{margin:16px 0}</style></head>
-        |<body><h1>You're signed in</h1>
-        |<p>Caddy authenticated you. This page is served by a Scala Native application.</p>
-        |<ul><li><a href="/me">View your forwarded identity</a></li>
-        |<li><a href="/auth/profile/">Account settings</a></li>
-        |<li><a href="/auth/logout">Sign out</a></li></ul>
-        |<p>Authentication is handled by the proxy; application permissions belong in the app.</p>
-        |</body></html>""".stripMargin)
-        .settingHeader("Content-Type", "text/html; charset=utf-8")
+      resource("index.html", "text/html; charset=utf-8")
+    case GET -> Path("assets", "water.css") =>
+      resource("assets/water.css", "text/css; charset=utf-8")
+    case GET -> Path("assets", "account.js") =>
+      resource("assets/account.js", "text/javascript; charset=utf-8")
     case GET -> Path("me") =>
       def header(name: String): Option[String] =
         Request.current.headers.get(HttpString(name)).flatMap(_.headOption).filter(_.nonEmpty)
@@ -51,3 +37,7 @@ object Main extends IOApp.Simple:
       .withHttpApp(SharafHttpApp(SharafHandler.exceptions(SharafHandler.routes(routes))))
       .build
       .useForever
+
+  private def resource(path: String, contentType: String): Response[java.io.InputStream] =
+    Response.withBody(getClass.getResourceAsStream(s"/public/$path"))
+      .settingHeader("Content-Type", contentType)

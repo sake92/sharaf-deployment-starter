@@ -16,8 +16,17 @@ services:
       - ./config:/config
     depends_on:
       - app
+      - mailpit
   app:
     build:
       context: .
       dockerfile: Dockerfile.app
     # No host port. Only the trusted proxy can reach the app.
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    ports:
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - ./data/mailpit:/data

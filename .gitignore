@@ -5,6 +5,7 @@ hs_err_pid*
 .env
 .scala-build/
 .bsp/
+.deder/
 .basamake/
 
 

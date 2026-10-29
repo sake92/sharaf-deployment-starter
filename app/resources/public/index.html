@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sharaf deployment starter</title>
+    <link rel="stylesheet" href="/assets/water.css">
+    <script src="/assets/account.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Sharaf deployment starter</h1>
+      <p>A Scala Native application with secure accounts.</p>
+      <nav id="account-navigation" aria-label="Account">
+        <a href="/auth/login">Log in</a> &middot;
+        <a href="/auth/register/local">Create an account</a>
+      </nav>
+    </header>
+    <main>
+      <h2>Welcome</h2>
+      <p>This homepage is public. Log in to view your identity and manage your account.</p>
+    </main>
+    <template id="signed-in-navigation">
+      <a href="/me">View your identity</a> &middot;
+      <a href="/auth/profile/">Account settings</a> &middot;
+      <a href="/auth/logout">Log out</a>
+    </template>
+  </body>
+</html>

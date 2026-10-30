@@ -14,16 +14,25 @@
 			passwordless
 			sender noreply@example.test "Sharaf starter"
 		}
-		user registration localregistration {
-			title "Create an account"
-			dropbox /data/authcrunch/registrations.json
-			email provider localmail
-			admin email admin@example.test
-			identity store localdb local
+		identity store sqlite accounts {
+			realm registered
+			path /data/authcrunch/sqlite/accounts.db
+		}
+		messaging sqlite provider registrationmail {
+			path /data/authcrunch/sqlite/outbox.db
+			delivery localmail
+		}
+		user registration sqlite selfregistration {
+			path /data/authcrunch/sqlite/registrations.db
+			identity_store accounts
+			realm registered
+			email_provider registrationmail
+			public_origin https://localhost:9443
+			base_path /auth
 		}
 		authentication portal myportal {
-			enable user registration localregistration
-			# Auto-select the local store and any enabled Google provider.
+			enable user registration selfregistration
+			# Use the single SQLite store and any enabled Google provider.
 			crypto default token lifetime 3600
 			crypto key sign-verify {env.AUTH_SIGNING_KEY}
 			cookie path /
@@ -31,8 +40,8 @@
 			cookie insecure disabled
 			trust login redirect uri domain exact localhost:9443 path prefix /
 			transform user {
-				match realm local
-				action add role authp/user
+				match realm registered
+				action add role app/user
 			}
 			transform user {
 				match realm google

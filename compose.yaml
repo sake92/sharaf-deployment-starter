@@ -7,7 +7,6 @@ services:
       - "127.0.0.1:9443:9443"
     environment:
       AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Run ./scripts/init.sh first}
-      LOCAL_PASSWORD_HASH: ${LOCAL_PASSWORD_HASH:?Run ./scripts/init.sh first}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:

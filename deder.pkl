@@ -1,18 +1,5 @@
 amends "https://sake92.github.io/deder/config/early-access/DederProject.pkl"
 
-local const appTools: ScalaModule = new {
-  id = "app-tools"
-  root = "app"
-  sources = new Listing { "src-jvm" }
-  scalaVersion = "3.9.0"
-  mainClass = "starter.ApproveRegistration"
-  deps {
-    "ba.sake::tupson:0.31.0"
-    "com.lihaoyi::os-lib:0.11.5"
-    "com.lihaoyi::mainargs:0.7.6"
-  }
-}
-
 tools {
   ["playwright"] = new {
     deps { "com.microsoft.playwright:playwright:1.64.0" }
@@ -21,15 +8,14 @@ tools {
 }
 
 modules {
-  appTools
-  new ScalaTestModule {
+  new ScalaModule {
     id = "app-test"
     root = "app/test"
     scalaVersion = "3.9.0"
-    moduleDeps { appTools }
     mainClass = "starter.BrowserSmoke"
     deps {
-      "org.scalameta::munit:1.3.6"
+      "ba.sake::tupson:0.31.0"
+      "com.lihaoyi::os-lib:0.11.5"
       "com.microsoft.playwright:playwright:1.64.0"
     }
   }

@@ -4,7 +4,6 @@ oauth identity provider google {
 	client_id {env.GOOGLE_CLIENT_ID}
 	client_secret {env.GOOGLE_CLIENT_SECRET}
 	scopes openid profile email
-	attach to local identity store localdb
 	key verification enabled
 	tls verification enabled
 	nonce enabled

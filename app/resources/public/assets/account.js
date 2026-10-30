@@ -10,6 +10,7 @@ async function showAccountNavigation() {
       credentials: "same-origin",
       cache: "no-store",
       redirect: "manual",
+      headers: { Accept: "application/json" },
     });
     if (response.ok) {
       const links = document.getElementById("signed-in-navigation").content;

@@ -10,4 +10,4 @@ mkdir -p data config
 chmod 700 data config
 key=$(openssl rand -hex 32)
 sed "s/GENERATE_ME/$key/" .env.example > .env
-echo 'Created .env. Local trial account: demo / demo-password'
+echo 'Created .env. Start the stack, then create an account from the homepage.'

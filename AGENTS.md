@@ -8,6 +8,7 @@
 - Keep authentication at the proxy and app permissions in Sharaf.
 - Never publish the app container's port: forwarded identity headers require a private backend.
 - Keep form login working without Google credentials; Google is opt-in via its provider file.
+- Use one SQLite account store and one login form; email confirmation activates new accounts immediately.
 - Preserve file-backed users and session state; do not overwrite changed passwords during startup.
 - Never commit `.env`, `data/`, `config/`, credentials, or tokens.
 - Keep README.md and these instructions small; setup commands belong in README.md.
@@ -18,7 +19,6 @@
 | Build/start | `docker compose up --build -d` |
 | Compile app | `deder exec -t compile -m app` |
 | Link native app | `deder exec -t nativeLink -m app` |
-| Approval tests | `deder exec -t test -m app-test` |
 | Browser smoke test | `deder exec -t run -m app-test` |
 | Stop | `docker compose down` |
 

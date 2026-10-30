@@ -1,9 +1,15 @@
 # Sharaf deployment starter
 
-Scala Native + Sharaf/http4s behind Caddy Security: HTTPS, form login, optional Google login.
+Sharaf server compiled to native code, behind [Caddy](https://caddyserver.com/) reverse proxy.
 
-Deder builds `app/src` and embeds HTML, JavaScript, and Water.css from
-`app/resources/public` into the native executable. Dependencies live in `deder.pkl`.
+Caddy provides free SSL/TLS.  
+It makes it very easy to configure multiple domains, subdomains etc.  
+
+[Caddy Security](https://github.com/greenpau/caddy-security) plugin handles the authentication for us.  
+No need to set up login form, password resetting, session handling or social login...  
+It does all of that for us for free! :tada:  
+We only need to read the HTTP headers it sends us.
+
 
 ## Run locally
 
@@ -14,19 +20,22 @@ Requires Docker Compose and OpenSSL. From the repo root:
 docker compose up --build -d
 ```
 
-Open **https://localhost:9443** and accept the local certificate warning for this
-trial. The homepage is public; follow **Log in** to sign in with
-**demo / demo-password**. The initial build takes several minutes.
-Use `/me` for forwarded identity, `/auth/profile/` for account settings, and
-`/auth/logout` to sign out. Change the demo password in account settings.
+The initial build takes few minutes.
 
-For trusted local HTTPS, import `data/caddy/pki/authorities/local/root.crt` into
+Open **https://localhost:9443** and accept the local certificate warning.  
+The homepage is public, log in with **demo / demo-password**.  
+
+Use `/me` for forwarded identity, `/auth/profile/` for account settings, and
+`/auth/logout` to sign out.  
+Change the demo password in account settings.
+
+> Optional: For trusted local HTTPS, import `data/caddy/pki/authorities/local/root.crt` into
 your browser/OS certificate authorities. Remove that trust entry when finished.
 The app has no host port. The proxy and local inbox bind only to loopback.
 
 ## Register a user
 
-Follow **Create an account** on the homepage. Open the confirmation email in the
+Follow **Register** on the login page. Open the confirmation email in the
 local inbox at **http://localhost:8025**, follow its link, and enter its code.
 Mailpit captures trial emails locally; it does not deliver them to real mailboxes.
 

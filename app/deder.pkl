@@ -10,7 +10,7 @@ tools {
 modules {
   new ScalaModule {
     id = "app-test"
-    root = "app/test"
+    root = "test"
     scalaVersion = "3.9.0"
     mainClass = "starter.BrowserSmoke"
     deps {
@@ -21,6 +21,7 @@ modules {
   }
   new ScalaNativeModule {
     id = "app"
+    root = "."
     scalaVersion = "3.9.0"
     scalaNativeVersion = "0.5.12"
     mainClass = "Main"

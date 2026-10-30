@@ -1,26 +1,52 @@
 services:
   proxy:
     build:
-      context: .
-      dockerfile: Dockerfile.proxy
+      context: ./caddy
+      dockerfile: Dockerfile
     ports:
       - "127.0.0.1:9443:9443"
-    environment:
-      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Run ./scripts/init.sh first}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - ./caddy:/etc/caddy:ro
-      - ./data:/data
-      - ./config:/config
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+    networks:
+      internal:
+        ipv4_address: 172.30.42.2
     depends_on:
       - app
-      - mailpit
+      - voidauth
   app:
     build:
-      context: .
-      dockerfile: Dockerfile.app
+      context: ./app
+      dockerfile: Dockerfile
     # No host port. Only the trusted proxy can reach the app.
+    networks:
+      internal:
+        ipv4_address: 172.30.42.3
+  voidauth:
+    image: voidauth/voidauth:1.17.1
+    environment:
+      APP_URL: https://localhost:9443/auth
+      DEFAULT_REDIRECT: https://localhost:9443/
+      APP_TITLE: Sharaf deployment starter
+      STORAGE_KEY: ${VOIDAUTH_STORAGE_KEY:?Run ./voidauth/init.sh first}
+      DB_ADAPTER: sqlite
+      SIGNUP: "true"
+      SIGNUP_REQUIRES_APPROVAL: "false"
+      EMAIL_VERIFICATION: "true"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_NOAUTH: "true"
+      SMTP_FROM: noreply@example.test
+      TRUSTED_PROXIES: 172.30.42.2/32
+    volumes:
+      - ./voidauth/data:/app/db
+      - ./voidauth/config:/app/config
+    depends_on:
+      - mailpit
+    networks:
+      internal:
+        ipv4_address: 172.30.42.4
   mailpit:
     image: axllent/mailpit:v1.32.0
     ports:
@@ -28,4 +54,13 @@ services:
     environment:
       MP_DATABASE: /data/mailpit.db
     volumes:
-      - ./data/mailpit:/data
+      - ./voidauth/data/mailpit:/data
+    networks:
+      internal:
+        ipv4_address: 172.30.42.5
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.30.42.0/24

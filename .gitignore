@@ -7,11 +7,11 @@ hs_err_pid*
 .bsp/
 .deder/
 .basamake/
-
-
-
-
 data/
 config/
+caddy/data/
+caddy/config/
+voidauth/data/
+voidauth/config/
 caddy-local-root.crt
 caddy/identities/google.caddy

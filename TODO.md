@@ -1,3 +1,2 @@
-
-- move caddy stuff in separate folder, and app in separate, root only docker compose..
-
+- Google upstream login is deferred until a supported VoidAuth provider flow is verified.
+- Dockge integration is intentionally deferred.

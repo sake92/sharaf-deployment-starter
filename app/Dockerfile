@@ -8,7 +8,8 @@ RUN curl -fsSL "https://github.com/sake92/deder/releases/download/${DEDER_VERSIO
     && chmod +x /usr/local/bin/deder
 WORKDIR /app
 COPY deder.pkl .
-COPY app app
+COPY src src
+COPY resources resources
 RUN deder exec -t nativeLink -m app || { tail -n 100 .deder/logs/server.log; exit 1; }
 
 FROM debian:bookworm-slim

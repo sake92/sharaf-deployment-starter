@@ -7,7 +7,7 @@ import ba.sake.sharaf.*
 import ba.sake.sharaf.http4s.*
 import ba.sake.tupson.JsonRW
 
-case class Identity(subject: String, name: Option[String], email: Option[String]) derives JsonRW
+case class Identity(username: String, name: Option[String], email: Option[String]) derives JsonRW
 
 object Main extends IOApp.Simple:
   given LoggerFactory[IO] = NoOpFactory[IO]
@@ -23,9 +23,9 @@ object Main extends IOApp.Simple:
       def header(name: String): Option[String] =
         Request.current.headers.get(HttpString(name)).flatMap(_.headOption).filter(_.nonEmpty)
 
-      header("X-Token-Subject") match
-        case Some(subject) =>
-          val identity = Identity(subject, header("X-Token-User-Name"), header("X-Token-User-Email"))
+      header("Remote-User") match
+        case Some(username) =>
+          val identity = Identity(username, header("Remote-Name"), header("Remote-Email"))
           Response.withBody(identity).settingHeader("Content-Type", "application/json; charset=utf-8")
         case None => Response.withStatus(sttp.model.StatusCode.Unauthorized)
   }

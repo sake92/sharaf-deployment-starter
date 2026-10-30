@@ -15,11 +15,11 @@
 
 | Task | Command |
 | --- | --- |
-| Initialize | `./scripts/init.sh` |
+| Initialize | `./voidauth/init.sh` |
 | Build/start | `docker compose up --build -d` |
-| Compile app | `deder exec -t compile -m app` |
-| Link native app | `deder exec -t nativeLink -m app` |
-| Browser smoke test | `deder exec -t run -m app-test` |
+| Compile app | `(cd app && deder exec -t compile -m app)` |
+| Link native app | `(cd app && deder exec -t nativeLink -m app)` |
+| Browser smoke test | `(cd app && deder exec -t run -m app-test)` |
 | Stop | `docker compose down` |
 
 - Validate login, denied access, forged headers, logout, and restart persistence after auth changes.

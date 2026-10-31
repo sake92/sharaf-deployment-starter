@@ -18,17 +18,14 @@ homepage and assets are public. Mailpit is available at **http://localhost:8025*
 VoidAuth uses `https://localhost:9443/` as its default post-login, verification,
 and reset redirect.
 
-For this demo, run the explicit setup helper after starting the stack. It resets
-only `auth_admin` to the fixed password `Demo-Admin-Password-42!`, idempotently
-creates the all-user ProxyAuth rule `localhost:9443/*`, and checks protected
-`/me` access through Caddy:
+Finish the initial VoidAuth setup:
 
-```sh
-scala-cli run voidauth/DemoSetup.scala
-```
-
-It is not run at startup and does not change other accounts. Use a unique
-password instead for any non-demo deployment.
+1. Run `docker compose logs voidauth` and open the initial admin password-reset
+   link. Set a unique password for `auth_admin`.
+2. Log in at **https://localhost:9443/auth/login** as `auth_admin`.
+3. Open **https://localhost:9443/auth/admin/domain** and add the ProxyAuth domain
+   `localhost:9443/*`, leaving groups empty to allow all authenticated users.
+4. Run `docker compose restart voidauth` to apply the rule.
 
 Use **Create an account** on the public homepage. VoidAuth sends the verification
 message to Mailpit; opening its link activates the account immediately. **Log in**
@@ -57,8 +54,4 @@ scoped ProxyAuth domain. Do not expose VoidAuth or the app directly.
 docker compose config
 (cd app && deder exec -t compile -m app)
 (cd app && deder exec -t nativeLink -m app)
-(cd app && deder tool playwright -- install chromium)
-(cd app && deder exec -t run -m app-test)
 ```
-
-The browser check uses isolated ports and data under `data/registration-smoke-*`.

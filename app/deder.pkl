@@ -1,24 +1,6 @@
 amends "https://sake92.github.io/deder/config/early-access/DederProject.pkl"
 
-tools {
-  ["playwright"] = new {
-    deps { "com.microsoft.playwright:playwright:1.64.0" }
-    mainClass = "com.microsoft.playwright.CLI"
-  }
-}
-
 modules {
-  new ScalaModule {
-    id = "app-test"
-    root = "test"
-    scalaVersion = "3.9.0"
-    mainClass = "starter.BrowserSmoke"
-    deps {
-      "ba.sake::tupson:0.31.0"
-      "com.lihaoyi::os-lib:0.11.5"
-      "com.microsoft.playwright:playwright:1.64.0"
-    }
-  }
   new ScalaNativeModule {
     id = "app"
     root = "."

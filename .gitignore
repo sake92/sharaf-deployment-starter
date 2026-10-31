@@ -15,3 +15,5 @@ voidauth/data/
 voidauth/config/
 caddy-local-root.crt
 caddy/identities/google.caddy
+
+/_tests/

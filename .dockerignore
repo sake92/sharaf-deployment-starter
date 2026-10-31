@@ -3,7 +3,7 @@
 .scala-build
 .bsp
 .deder
-app/test
+_tests
 data
 config
 caddy-local-root.crt

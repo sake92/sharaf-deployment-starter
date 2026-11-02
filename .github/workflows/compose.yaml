@@ -1,0 +1,53 @@
+name: Compose smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start
+        run: |
+          ./voidauth/init.sh
+          docker compose up --build -d
+      - name: Check HTTP endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://localhost:9443
+          for path in / /auth/login; do
+            curl -kfsS --retry 30 --retry-all-errors --retry-delay 2 \
+              --retry-max-time 120 --max-time 5 "$base$path" -o /dev/null
+          done
+
+          expect_status() {
+            expected=$1
+            shift
+            actual=$(curl -ksS --max-time 10 -o /tmp/response -w '%{http_code}' "$@")
+            echo "$*: expected $expected, got $actual"
+            test "$actual" = "$expected"
+          }
+
+          expect_status 200 "$base/"
+          grep -qF 'Sharaf deployment starter' /tmp/response
+          expect_status 200 "$base/assets/water.css"
+          expect_status 200 "$base/assets/account.js"
+          expect_status 200 "$base/auth/login"
+          expect_status 302 "$base/me"
+          expect_status 302 -H 'Remote-User: forged-admin' \
+            -H 'Remote-Groups: admin' -H 'X-Token-User: forged-admin' "$base/me"
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=100
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes --remove-orphans

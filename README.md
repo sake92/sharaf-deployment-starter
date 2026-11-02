@@ -11,8 +11,8 @@ flowchart LR
     VoidAuth -->|Email| Mailpit
 ```
 
-Caddy strips client identity headers and forwards verified `Remote-*` headers
-on protected requests. Keep the app and VoidAuth private; app permissions belong in Sharaf.
+The app and VoidAuth are private, behind the Caddy reverse proxy.
+App-level permissions belong in Sharaf.
 
 ## Run locally
 
@@ -41,6 +41,8 @@ VoidAuth handles password resets and logout. Google login is not configured.
 Preserve `.env` (storage key), `voidauth/data/` (SQLite and Mailpit),
 `voidauth/config/` (uploads), and `caddy/{data,config}/` (TLS/runtime state).
 Keep these out of version control.
+
+For easy, continuous SQLite backups, see [Litestream](https://litestream.io/).
 
 For production, use a public `APP_URL`, real SMTP, trusted TLS, and a narrowly
 scoped ProxyAuth domain.

@@ -1,8 +1,6 @@
 services:
   proxy:
-    build:
-      context: ./caddy
-      dockerfile: Dockerfile
+    image: caddy:2.11.7-alpine
     ports:
       - "127.0.0.1:9443:9443"
     volumes:

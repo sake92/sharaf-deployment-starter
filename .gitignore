@@ -18,3 +18,4 @@ caddy-local-root.crt
 caddy/identities/google.caddy
 
 /_tests/
+/Lunacy/

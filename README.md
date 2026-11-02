@@ -1,7 +1,18 @@
 # Sharaf deployment starter
 
-This starter runs a Scala Native Sharaf app behind stock Caddy and VoidAuth.
-Caddy terminates local HTTPS and performs ForwardAuth; the app port is private.
+Scala Native Sharaf app behind Caddy HTTPS and VoidAuth authentication.
+
+```mermaid
+flowchart LR
+    Browser -->|HTTPS :9443| Caddy
+    Caddy -->|"/auth/* and ForwardAuth"| VoidAuth
+    Caddy -->|Verified identity| App[Sharaf app]
+    VoidAuth --> SQLite[(Users and sessions)]
+    VoidAuth -->|Email| Mailpit
+```
+
+Caddy strips client identity headers and forwards verified `Remote-*` headers
+on protected requests. Keep the app and VoidAuth private; app permissions belong in Sharaf.
 
 ## Run locally
 
@@ -12,13 +23,7 @@ Requires Docker Compose and OpenSSL:
 docker compose up --build -d
 ```
 
-Open **https://localhost:9443** and accept the local certificate warning. The
-homepage and assets are public. Mailpit is available at **http://localhost:8025**.
-
-VoidAuth uses `https://localhost:9443/` as its default post-login, verification,
-and reset redirect.
-
-Finish the initial VoidAuth setup:
+Open **https://localhost:9443** and accept the local certificate warning, then:
 
 1. Run `docker compose logs voidauth` and open the initial admin password-reset
    link. Set a unique password for `auth_admin`.
@@ -27,31 +32,22 @@ Finish the initial VoidAuth setup:
    `localhost:9443/*`, leaving groups empty to allow all authenticated users.
 4. Run `docker compose restart voidauth` to apply the rule.
 
-Use **Create an account** on the public homepage. VoidAuth sends the verification
-message to Mailpit; opening its link activates the account immediately. **Log in**
-then exposes `/me`. VoidAuth also owns password reset, sessions, and logout.
+Use **Create an account** on the public homepage and open the verification link
+in Mailpit at **http://localhost:8025** to activate it. Log in to access `/me`.
+VoidAuth handles password resets and logout. Google login is not configured.
 
-## Persistence and boundaries
+## Persistence and production
 
-- `voidauth/data/`: VoidAuth SQLite database, including users and sessions.
-- `voidauth/config/`: VoidAuth uploads and branding.
-- `voidauth/data/mailpit/`: local captured email.
-- `caddy/data/` and `caddy/config/`: Caddy certificates and runtime state.
-- `.env`: generated VoidAuth storage key; keep it private.
-
-The app has no host port. Caddy removes client-supplied identity headers and
-copies only VoidAuth's verified `Remote-User`, `Remote-Name`, `Remote-Email`, and
-optional `Remote-Groups` headers to protected app requests. Google login and
-Dockge are intentionally deferred; no unsupported provider configuration is
-included.
+Preserve `.env` (storage key), `voidauth/data/` (SQLite and Mailpit),
+`voidauth/config/` (uploads), and `caddy/{data,config}/` (TLS/runtime state).
+Keep these out of version control.
 
 For production, use a public `APP_URL`, real SMTP, trusted TLS, and a narrowly
-scoped ProxyAuth domain. Do not expose VoidAuth or the app directly.
+scoped ProxyAuth domain.
 
 ## Checks
 
-Local builds require sbt, JDK 21, Clang, and the native libraries installed in
-`app/Dockerfile`. Docker builds install these automatically.
+For local builds, install sbt, JDK 21, Clang, and the libraries in `app/Dockerfile`.
 
 ```sh
 docker compose config

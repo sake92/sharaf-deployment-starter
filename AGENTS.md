@@ -1,7 +1,7 @@
 # Agent instructions
 
 - Stack: Scala 3 / Scala Native, Sharaf/http4s, Docker Compose, Caddy Security.
-- `deder.pkl` declares dependencies and native build settings; Dockerfiles pin build tools and proxy versions.
+- `app/build.sbt` declares dependencies and native build settings; `app/project/` pins sbt and Scala Native; Dockerfiles pin build tools and proxy versions.
 - Keep app sources in `app/src` and embedded HTML/assets in `app/resources/public`.
 - Keep local verification tools and tests in ignored `_tests/`.
 - Use Scala for CLI tools and tests; keep browser JavaScript limited to browser behavior.
@@ -17,9 +17,9 @@
 | --- | --- |
 | Initialize | `./voidauth/init.sh` |
 | Build/start | `docker compose up --build -d` |
-| Compile app | `(cd app && deder exec -t compile -m app)` |
-| Link native app | `(cd app && deder exec -t nativeLink -m app)` |
-| Local browser smoke test (if present) | `(cd _tests && deder exec -t run -m app-test)` |
+| Compile app | `(cd app && sbt compile)` |
+| Link native app | `(cd app && sbt nativeLink)` |
+| Local browser smoke test (if present) | `(cd _tests && sbt run)` |
 | Stop | `docker compose down` |
 
 - Validate login, denied access, forged headers, logout, and restart persistence after auth changes.

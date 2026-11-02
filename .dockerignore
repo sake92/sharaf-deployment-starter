@@ -3,6 +3,7 @@
 .scala-build
 .bsp
 .deder
+**/target
 _tests
 data
 config

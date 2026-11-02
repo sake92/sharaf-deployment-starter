@@ -50,8 +50,11 @@ scoped ProxyAuth domain. Do not expose VoidAuth or the app directly.
 
 ## Checks
 
+Local builds require sbt, JDK 21, Clang, and the native libraries installed in
+`app/Dockerfile`. Docker builds install these automatically.
+
 ```sh
 docker compose config
-(cd app && deder exec -t compile -m app)
-(cd app && deder exec -t nativeLink -m app)
+(cd app && sbt compile)
+(cd app && sbt nativeLink)
 ```

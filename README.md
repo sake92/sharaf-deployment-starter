@@ -13,7 +13,7 @@ flowchart LR
 The app and VoidAuth are private, behind the Caddy reverse proxy.
 App-level permissions belong in Sharaf.
 
-## Run locally
+## Run the demo locally
 
 Requires Docker Compose and OpenSSL:
 
@@ -28,9 +28,20 @@ initial admin setup below with `localhost` in place of `example.com` and
 **http://localhost:8025** for verification and password-reset emails.
 Use the same Compose options for restart, logs, and down commands.
 
-## Deploy on a VPS
+## Deploy to production
 
-Install Docker Engine with the Compose plugin, Git, and OpenSSL on the VPS.
+Build the app image in CI, push it to a container registry, and pull it on the VPS:
+
+1. In CI, authenticate to your registry, build `app/Dockerfile` with context `app/`,
+   and push the image with a unique commit tag. Match the VPS CPU architecture.
+2. In the deployment copy of `compose.yaml`, replace the app's `build:` block with
+   `image: ghcr.io/OWNER/sharaf-app:COMMIT`, using your published image reference.
+   Keep the app's private network and the other services unchanged.
+3. Copy the Compose file, `caddy/`, `init.sh`, and `.env.example` to the VPS.
+   App sources and build tools stay in CI. This repository does not yet include
+   a CI publishing workflow.
+
+Install Docker Engine with the Compose plugin and OpenSSL on the VPS.
 Run `./init.sh`, then configure real SMTP and `EMAIL_VERIFICATION=true` in
 `.env`, using `.env.example` as a guide.
 Set `APP_DOMAIN=example.com` in `.env`, using your domain, and point its DNS
@@ -39,36 +50,16 @@ Any AAAA record must also point to the VPS's reachable IPv6 address.
 Allow inbound HTTP and HTTPS in both the VPS firewall and provider firewall.
 Only Caddy publishes ports; keep app port 8080 and VoidAuth port 3000 private.
 
-The command below compiles the Scala Native app on the VPS. A build on a 1 GB
-VPS was killed with exit code 137, consistent with running out of memory.
-2 GB is not yet verified; swap may help but can make builds slow. Build memory
-requirements are separate from the running containers' memory requirements.
+Authenticate on the VPS with `docker login ghcr.io` if the image is private,
+then deploy:
 
 ```sh
-./init.sh
-docker compose up --build -d --remove-orphans
+docker compose pull
+docker compose up -d --no-build --remove-orphans
 ```
 
-For routine deployments, build the app image in CI and push it to a container
-registry, then only pull and run images on the VPS:
-
-1. In CI, authenticate to your registry, build `app/Dockerfile` with context `app/`,
-   and push the image with a unique commit tag. Match the VPS CPU architecture.
-2. In the VPS copy of `compose.yaml`, replace the app's `build:` block with
-   `image: ghcr.io/OWNER/sharaf-app:COMMIT`, using your published image reference.
-   Keep the app's private network and the other services unchanged.
-3. Authenticate on the VPS with `docker login ghcr.io` if the image is private,
-   run `./init.sh` on the first deployment, then deploy:
-
-   ```sh
-   docker compose pull
-   docker compose up -d --no-build --remove-orphans
-   ```
-
-The VPS needs the Compose file, `caddy/`, `init.sh`, and
-`.env.example`; app sources and build tools stay in CI. Preserve the
-VPS's `.env` and data directories across updates. This repository does not yet
-include a CI publishing workflow.
+For updates, change the app image reference to the new commit tag and repeat
+these commands. Preserve the VPS's `.env` and data directories across updates.
 
 Open **https://example.com**. Caddy obtains and renews a public TLS
 certificate automatically; HTTP redirects to HTTPS. Finish the first-time setup:
@@ -87,7 +78,7 @@ To use another hostname, set `APP_DOMAIN` in `.env` and add its ProxyAuth domain
 Existing `.env` files are preserved by the initializer. Existing installations
 also keep their users and passwords; the initial admin link is only for a fresh database.
 
-## Persistence and production
+## Persistence and operations
 
 Preserve `.env` (storage key), `voidauth/data/` (SQLite),
 `voidauth/config/` (uploads), and `caddy/{data,config}/` (TLS/runtime state).

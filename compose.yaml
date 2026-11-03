@@ -1,8 +1,12 @@
 services:
   proxy:
     image: caddy:2.11.7-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
     ports:
-      - "127.0.0.1:9443:9443"
+      - "80:80"
+      - "443:443"
     volumes:
       - ./caddy:/etc/caddy:ro
       - ./caddy/data:/data
@@ -14,6 +18,7 @@ services:
       - app
       - voidauth
   app:
+    restart: unless-stopped
     build:
       context: ./app
       dockerfile: Dockerfile
@@ -23,30 +28,33 @@ services:
         ipv4_address: 172.30.42.3
   voidauth:
     image: voidauth/voidauth:1.17.1
+    restart: unless-stopped
     environment:
-      APP_URL: https://localhost:9443/auth
-      DEFAULT_REDIRECT: https://localhost:9443/
+      APP_URL: https://${APP_DOMAIN:-localhost}/auth
+      DEFAULT_REDIRECT: https://${APP_DOMAIN:-localhost}/
       APP_TITLE: Sharaf deployment starter
-      STORAGE_KEY: ${VOIDAUTH_STORAGE_KEY:?Run ./voidauth/init.sh first}
+      STORAGE_KEY: ${VOIDAUTH_STORAGE_KEY:?Run ./init.sh first}
       DB_ADAPTER: sqlite
-      SIGNUP: "true"
+      SIGNUP: ${SIGNUP:-true}
       SIGNUP_REQUIRES_APPROVAL: "false"
-      EMAIL_VERIFICATION: "true"
-      SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
-      SMTP_NOAUTH: "true"
-      SMTP_FROM: noreply@example.test
+      EMAIL_VERIFICATION: ${EMAIL_VERIFICATION:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_NOAUTH: ${SMTP_NOAUTH:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       TRUSTED_PROXIES: 172.30.42.2/32
     volumes:
       - ./voidauth/data:/app/db
       - ./voidauth/config:/app/config
-    depends_on:
-      - mailpit
     networks:
       internal:
         ipv4_address: 172.30.42.4
   mailpit:
     image: axllent/mailpit:v1.32.0
+    profiles: [dev]
     ports:
       - "127.0.0.1:8025:8025"
     environment:

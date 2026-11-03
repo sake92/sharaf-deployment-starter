@@ -17,13 +17,13 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build and start
         run: |
-          ./voidauth/init.sh
-          docker compose up --build -d
+          ./init.sh
+          docker compose --env-file .env --env-file voidauth/dev.env --profile dev up --build -d
       - name: Check HTTP endpoints
         shell: bash
         run: |
           set -euo pipefail
-          base=https://localhost:9443
+          base=https://localhost
           for path in / /auth/login; do
             curl -kfsS --retry 30 --retry-all-errors --retry-delay 2 \
               --retry-max-time 120 --max-time 5 "$base$path" -o /dev/null

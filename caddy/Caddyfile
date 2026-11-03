@@ -1,12 +1,9 @@
 {
 	admin off
 	persist_config off
-	skip_install_trust
-	auto_https disable_redirects
 }
 
-https://localhost:9443 {
-	tls internal
+{$APP_DOMAIN:localhost} {
 	route {
 		# VoidAuth owns login, registration, verification, reset, session, and logout.
 		@auth path /auth /auth/*

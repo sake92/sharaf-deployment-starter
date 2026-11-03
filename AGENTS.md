@@ -15,7 +15,7 @@
 
 | Task | Command |
 | --- | --- |
-| Initialize | `./voidauth/init.sh` |
+| Initialize | `./init.sh` |
 | Build/start | `docker compose up --build -d` |
 | Compile app | `(cd app && sbt compile)` |
 | Link native app | `(cd app && sbt nativeLink)` |

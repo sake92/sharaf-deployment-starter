@@ -11,8 +11,7 @@ lazy val app = project.in(file("."))
     Compile / mainClass := Some("Main"),
     Compile / crossTarget := baseDirectory.value / "target" / "native",
     libraryDependencies ++= Seq(
-      "ba.sake" %% "sharaf-http4s" % "0.20.0",
-      "org.http4s" %% "http4s-ember-server" % "1.0.0-M48"
+      "ba.sake" %% "sharaf-potateh" % "0.21.0"
     ),
     nativeConfig ~= { _.withMode(Mode.releaseFast)
       .withMultithreading(true)

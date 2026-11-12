@@ -1,17 +1,12 @@
-import cats.effect.*
-import com.comcast.ip4s.*
-import org.http4s.ember.server.*
-import org.typelevel.log4cats.LoggerFactory
-import org.typelevel.log4cats.noop.NoOpFactory
+import java.net.InetSocketAddress
+import ba.sake.potateh.ServerConfig
 import ba.sake.sharaf.*
-import ba.sake.sharaf.http4s.*
+import ba.sake.sharaf.potateh.PotatehSharafServer
 import ba.sake.tupson.JsonRW
 
 case class Identity(username: String, name: Option[String], email: Option[String]) derives JsonRW
 
-object Main extends IOApp.Simple:
-  given LoggerFactory[IO] = NoOpFactory[IO]
-
+object Main:
   private val routes = Routes {
     case GET -> Path() =>
       resource("index.html", "text/html; charset=utf-8")
@@ -30,13 +25,11 @@ object Main extends IOApp.Simple:
         case None => Response.withStatus(sttp.model.StatusCode.Unauthorized)
   }
 
-  def run =
-    EmberServerBuilder.default[IO]
-      .withHost(ipv4"0.0.0.0")
-      .withPort(port"8080")
-      .withHttpApp(SharafHttpApp(SharafHandler.exceptions(SharafHandler.routes(routes))))
-      .build
-      .useForever
+  def main(args: Array[String]): Unit =
+    val config = ServerConfig.Default.withBindAddress(InetSocketAddress("0.0.0.0", 8080))
+    val handler = SharafHandler.exceptions(SharafHandler.routes(routes))
+    val server = PotatehSharafServer.start(config, handler)
+    Runtime.getRuntime.addShutdownHook(Thread(() => server.stop(), "server-shutdown"))
 
   private def resource(path: String, contentType: String): Response[java.io.InputStream] =
     Response.withBody(getClass.getResourceAsStream(s"/public/$path"))

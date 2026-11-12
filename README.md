@@ -13,6 +13,10 @@ flowchart LR
 The app and VoidAuth are private, behind the Caddy reverse proxy.
 App-level permissions belong in Sharaf.
 
+On Linux x86-64, a local Scala Native release-fast build measured 6.1 MiB
+for the executable and about 9.7 MiB of idle resident memory for the app process.
+Caddy and VoidAuth are separate processes; their memory is not included.
+
 ## Run the demo locally
 
 Requires Docker Compose and OpenSSL:

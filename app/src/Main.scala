@@ -1,5 +1,3 @@
-import java.net.InetSocketAddress
-import ba.sake.potateh.ServerConfig
 import ba.sake.sharaf.*
 import ba.sake.sharaf.potateh.PotatehSharafServer
 import ba.sake.tupson.JsonRW
@@ -26,9 +24,8 @@ object Main:
   }
 
   def main(args: Array[String]): Unit =
-    val config = ServerConfig.Default.withBindAddress(InetSocketAddress("0.0.0.0", 8080))
-    val handler = SharafHandler.exceptions(SharafHandler.routes(routes))
-    val server = PotatehSharafServer.start(config, handler)
+    val server = PotatehSharafServer(routes, "0.0.0.0", 8080)
+    server.start()
     Runtime.getRuntime.addShutdownHook(Thread(() => server.stop(), "server-shutdown"))
 
   private def resource(path: String, contentType: String): Response[java.io.InputStream] =

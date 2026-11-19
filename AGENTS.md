@@ -1,7 +1,7 @@
 # Agent instructions
 
-- Stack: Scala 3 / Scala Native, Sharaf/http4s, Docker Compose, Caddy Security.
-- `app/build.sbt` declares dependencies and native build settings; `app/project/` pins sbt and Scala Native; Dockerfiles pin build tools and proxy versions.
+- Stack: Scala 3 / GraalVM Native Image, Sharaf/Potateh, Docker Compose, Caddy and VoidAuth.
+- `app/build.sbt` declares dependencies and native build settings; `app/project/` pins sbt and its native-image plugin; Dockerfiles pin build tools and proxy versions.
 - Keep app sources in `app/src` and embedded HTML/assets in `app/resources/public`.
 - Keep local verification tools and tests in ignored `_tests/`.
 - Use Scala for CLI tools and tests; keep browser JavaScript limited to browser behavior.
@@ -18,7 +18,7 @@
 | Initialize | `./init.sh` |
 | Build/start | `docker compose up --build -d` |
 | Compile app | `(cd app && sbt compile)` |
-| Link native app | `(cd app && sbt nativeLink)` |
+| Build native app | `(cd app && sbt nativeImage)` |
 | Local browser smoke test (if present) | `(cd _tests && sbt run)` |
 | Stop | `docker compose down` |
 

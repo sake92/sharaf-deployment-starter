@@ -1,6 +1,6 @@
 # Sharaf deployment starter
 
-Scala Native Sharaf app behind Caddy HTTPS and VoidAuth authentication.
+GraalVM native-image Sharaf app behind Caddy HTTPS and VoidAuth authentication.
 
 ```mermaid
 flowchart LR
@@ -12,10 +12,6 @@ flowchart LR
 
 The app and VoidAuth are private, behind the Caddy reverse proxy.
 App-level permissions belong in Sharaf.
-
-On Linux x86-64, a local Scala Native release-fast build measured 6.1 MiB
-for the executable and about 9.7 MiB of idle resident memory for the app process.
-Caddy and VoidAuth are separate processes; their memory is not included.
 
 ## Run the demo locally
 
@@ -100,10 +96,10 @@ Stop with `docker compose down`; this preserves the bind-mounted state.
 
 ## Checks
 
-For local builds, install sbt, JDK 21, Clang, and the libraries in `app/Dockerfile`.
+For local native builds, install sbt and GraalVM 25 with native-image and a C toolchain.
 
 ```sh
 docker compose config
 (cd app && sbt compile)
-(cd app && sbt nativeLink)
+(cd app && sbt nativeImage)
 ```

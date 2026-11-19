@@ -5,7 +5,6 @@ WORKDIR /app
 COPY build.sbt .
 COPY project project
 COPY src src
-COPY resources resources
 RUN java -jar /opt/sbt-launch.jar 'set nativeImageOptions ++= Seq("--static", "--libc=musl")' nativeImage
 
 FROM alpine:3.24

@@ -2,7 +2,7 @@
 
 - Stack: Scala 3 / GraalVM Native Image, Sharaf/Potateh, Docker Compose, Caddy and VoidAuth.
 - `app/build.sbt` declares dependencies and native build settings; `app/project/` pins sbt and its native-image plugin; Dockerfiles pin build tools and proxy versions.
-- Keep app sources in `app/src` and embedded HTML/assets in `app/resources/public`.
+- Keep app sources in `app/src` and embedded HTML/assets in `app/src/main/resources/public`.
 - Keep local verification tools and tests in ignored `_tests/`.
 - Use Scala for CLI tools and tests; keep browser JavaScript limited to browser behavior.
 - Keep authentication at the proxy and app permissions in Sharaf.

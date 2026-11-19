@@ -1,10 +1,9 @@
-ThisBuild / scalaVersion := "3.9.0"
+scalaVersion := "3.9.0"
 
 lazy val app = project.in(file("."))
   .enablePlugins(NativeImagePlugin)
   .settings(
     name := "server",
-    Compile / scalaSource := baseDirectory.value / "src",
     Compile / resourceDirectory := baseDirectory.value / "resources",
     Compile / mainClass := Some("Main"),
     libraryDependencies ++= Seq(

@@ -4,7 +4,7 @@ lazy val app = project.in(file("."))
   .enablePlugins(NativeImagePlugin)
   .settings(
     name := "server",
-    Compile / mainClass := Some("Main"),
+    Compile / mainClass := Some("demo.runServer"),
     libraryDependencies ++= Seq(
       "ba.sake" %% "sharaf-potateh" % "0.24.0"
     ),

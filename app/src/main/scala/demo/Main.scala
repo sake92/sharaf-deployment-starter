@@ -16,7 +16,7 @@ private val routes = Routes {
   case GET -> Path() =>
     Response.redirect("/index.html")
   case GET -> Path("me") =>
-    currentIdentity(using Request.current) match
+    currentIdentity match
       case Some(identity) =>
         Response.withBody(identity).settingHeader("Content-Type", "application/json; charset=utf-8")
       case None => Response.withStatus(sttp.model.StatusCode.Unauthorized)

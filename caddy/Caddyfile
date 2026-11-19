@@ -14,7 +14,7 @@
 		}
 
 		# The homepage and embedded assets are public. Never forward client identity.
-		@public path / /assets/*
+		@public path / /index.html /assets/*
 		handle @public {
 			route {
 				request_header -Remote-*

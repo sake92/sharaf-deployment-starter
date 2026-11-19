@@ -37,7 +37,7 @@ jobs:
             test "$actual" = "$expected"
           }
 
-          expect_status 200 "$base/"
+          expect_status 200 -L "$base/"
           grep -qF 'Sharaf deployment starter' /tmp/response
           expect_status 200 "$base/assets/water.css"
           expect_status 200 "$base/assets/account.js"
